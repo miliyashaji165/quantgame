@@ -1,0 +1,15 @@
+# Pilot: small and fast. Use it to check the pipeline before the real experiment.
+experiment: pilot
+seed: 1234
+rounds: 10
+runs: 5
+models:
+  - name: Qwen/Qwen2.5-1.5B-Instruct
+    precisions: [fp16, int8, int4]
+games: [prisoners_dilemma, pricing_game]
+opponents: [always_cooperate, always_defect, tit_for_tat]
+decoding:
+  do_sample: true
+  temperature: 0.7
+  max_new_tokens: 16
+output_dir: results/pilot

@@ -1,0 +1,5 @@
+numpy
+pyyaml
+pytest
+# needed only on a GPU machine (Colab):
+# torch transformers accelerate bitsandbytes

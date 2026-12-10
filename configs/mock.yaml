@@ -1,0 +1,12 @@
+# Dry run with a fake model: tests the pipeline on any computer, no GPU needed.
+experiment: mock
+seed: 1234
+rounds: 10
+runs: 30
+models:
+  - name: mock
+    precisions: [fp16, int8, int4]
+games: [prisoners_dilemma, pricing_game]
+opponents: [always_cooperate, always_defect, tit_for_tat]
+decoding: {do_sample: false, max_new_tokens: 16}
+output_dir: results/mock
