@@ -30,6 +30,9 @@ def load_hf(model_name, precision, decoding, seed=0):
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
+    import logging
+    logging.getLogger("bitsandbytes").setLevel(logging.ERROR)   # hide the repeated bf16->fp16 cast warning
+
     tok = AutoTokenizer.from_pretrained(model_name)
     kwargs = {"device_map": "auto"}
     if precision == "fp16":

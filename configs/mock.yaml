@@ -1,6 +1,7 @@
 # Dry run with a fake model: tests the pipeline on any computer, no GPU needed.
 experiment: mock
 seed: 1234
+prompt_style: plain        # plain | summary | think | summary_think
 rounds: 10
 runs: 30
 models:

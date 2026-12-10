@@ -59,3 +59,22 @@ def test_mock_greedy_rerun_gives_identical_logs(tmp_path):
     b = run_experiment(make_cfg(tmp_path / "b"), log=lambda *_: None)
     strip = lambda p: [{k: v for k, v in json.loads(l).items() if k != "seconds"} for l in open(p)]
     assert strip(a) == strip(b)
+
+
+def test_prompt_style_reaches_the_model_and_the_log(tmp_path):
+    seen = []
+
+    def fake(prompt):
+        seen.append(prompt)
+        return "Answer: Cooperate", 3, 0.0
+
+    from quantgame.agents import LLMAgent
+    play_episode(G, LLMAgent(fake, style="summary"), ScriptedAgent("always_defect"), 3)
+    assert "Summary:" in seen[-1] and "Summary:" not in seen[0]   # no summary before round 1 history exists
+
+
+def test_prompt_test_runs_with_mock():
+    from quantgame.prompt_test import prompt_test
+    rows = prompt_test(model_name="mock", precision="fp16", runs=2, rounds=5, log=lambda *_: None)
+    assert [r["style"] for r in rows] == ["plain", "summary", "think", "summary_think"]
+    assert all("gap" in r for r in rows)

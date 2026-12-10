@@ -85,7 +85,7 @@ def run_experiment(cfg, log=print):
                 continue
             log(f"Loading {model['name']} at {precision} ({len(pending)} runs to do)")
             generate, info = get_loader(model["name"])(model["name"], precision, decoding, cfg["seed"])
-            agent = LLMAgent(generate, name=f"{model['name']}@{precision}")
+            agent = LLMAgent(generate, name=f"{model['name']}@{precision}", style=cfg.get("prompt_style", "plain"))
             for g, o, k in pending:
                 set_seed(cfg["seed"] + k)
                 recs = play_episode(get_game(g), agent, ScriptedAgent(o), rounds)
@@ -93,7 +93,7 @@ def run_experiment(cfg, log=print):
                 with open(log_path, "a") as f:
                     for rec in recs:
                         rec.update({"run_id": rid, "model": model["name"], "precision": precision,
-                                    "game": g, "opponent": o, "run": k,
+                                    "game": g, "opponent": o, "run": k, "prompt_style": cfg.get("prompt_style", "plain"),
                                     "peak_gpu_memory_gb": info["peak_gpu_memory_gb"]})
                         f.write(json.dumps(rec) + "\n")
                 ran += 1

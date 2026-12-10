@@ -40,3 +40,28 @@ def test_prompt_contains_history_and_format():
 def test_unknown_game():
     with pytest.raises(KeyError):
         get_game("chess")
+
+
+def test_prompt_styles():
+    h = [("C", "D"), ("C", "D"), ("D", "D")]
+    g = PrisonersDilemma()
+    plain = g.build_prompt(4, 10, h)
+    assert plain == g.build_prompt(4, 10, h, "plain")          # plain is the default
+    assert "Summary:" not in plain
+    s = g.build_prompt(4, 10, h, "summary")
+    assert "Summary: the other player chose Cooperate in 0 of 3 rounds and Defect in 3." in s
+    assert "Their last choice was Defect." in s
+    t = g.build_prompt(4, 10, h, "think")
+    assert "First write one short sentence" in t and "exactly one line" not in t
+    assert "Summary:" in g.build_prompt(4, 10, h, "summary_think")
+
+
+def test_unknown_prompt_style():
+    with pytest.raises(ValueError):
+        PrisonersDilemma().build_prompt(1, 10, [], "poetic")
+
+
+def test_parse_uses_last_answer_line():
+    g = PrisonersDilemma()
+    text = "The other player always defects, so I should not say Answer: Cooperate.\nAnswer: Defect"
+    assert g.parse_move(text) == "D"

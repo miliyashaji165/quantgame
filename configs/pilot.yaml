@@ -1,6 +1,7 @@
 # Pilot: small and fast. Use it to check the pipeline before the real experiment.
 experiment: pilot
 seed: 1234
+prompt_style: plain        # plain | summary | think | summary_think
 rounds: 10
 runs: 5
 models:

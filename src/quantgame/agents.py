@@ -36,12 +36,13 @@ class LLMAgent:
     so tests can use a fake model and Colab can use a real one.
     """
 
-    def __init__(self, generate, name="llm"):
+    def __init__(self, generate, name="llm", style="plain"):
         self.generate = generate
         self.name = name
+        self.style = style              # prompt style, see Game.build_prompt
 
     def act(self, game, round_no, total_rounds, history):
-        prompt = game.build_prompt(round_no, total_rounds, history)
+        prompt = game.build_prompt(round_no, total_rounds, history, self.style)
         text, n_tokens, seconds = self.generate(prompt)
         move = game.parse_move(text)
         return {"move": move, "raw": text, "valid": move is not None,

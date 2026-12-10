@@ -40,10 +40,16 @@ The `mock` model is a fake that cooperates less at INT4 on purpose. It only test
 ## Real experiment (Google Colab, free T4 GPU)
 Open `notebooks/colab_feasibility.ipynb` in Colab and follow the cells.
 
+## Prompt styles
+`prompt_style` in the config: `plain` (original), `summary` (adds a one-line summary of the opponent's behaviour),
+`think` (the model writes one short sentence before its answer), `summary_think` (both).
+`quantgame.prompt_test` compares the styles by how strongly the model reacts to the opponent.
+
 ## Decisions still to agree with the supervisor
 - Payoff numbers (standard 3/0/5/1 for now) and the exact pricing-game design.
 - The 5-percentage-point threshold in the hypotheses.
 - Rounds per game and number of runs (pilot: 10 rounds, 5 runs; final: 30+ runs).
+- Which prompt style to use in the full experiment (pilot finding: with `plain` the model barely reacts to the opponent).
 - How an invalid answer is handled (now: 0 points, excluded from the cooperation rate, Tit-for-Tat treats it as cooperate).
 
 ## Reproducibility
