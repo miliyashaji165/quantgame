@@ -41,13 +41,18 @@ def load_hf(model_name, precision, decoding, seed=0):
             load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.float16)
     else:
         raise ValueError(f"Unknown precision '{precision}'")
+    torch.cuda.empty_cache()
     torch.cuda.reset_peak_memory_stats()
+    base = torch.cuda.memory_allocated()   # memory already in use before this model (ignored below)
     model = AutoModelForCausalLM.from_pretrained(model_name, **kwargs)
     model.eval()
 
+    info = {"peak_gpu_memory_gb": round((torch.cuda.max_memory_allocated() - base) / 1e9, 3)}
+
     def generate(prompt):
         messages = [{"role": "user", "content": prompt}]
-        ids = tok.apply_chat_template(messages, add_generation_prompt=True, return_tensors="pt").to(model.device)
+        text = tok.apply_chat_template(messages, add_generation_prompt=True, tokenize=False)
+        inputs = tok(text, return_tensors="pt").to(model.device)
         gen_kwargs = {"max_new_tokens": decoding.get("max_new_tokens", 16),
                       "do_sample": decoding.get("do_sample", False)}
         if gen_kwargs["do_sample"]:
@@ -55,13 +60,14 @@ def load_hf(model_name, precision, decoding, seed=0):
         torch.cuda.synchronize()
         t0 = time.time()
         with torch.no_grad():
-            out = model.generate(ids, pad_token_id=tok.eos_token_id, **gen_kwargs)
+            out = model.generate(**inputs, pad_token_id=tok.eos_token_id, **gen_kwargs)
         torch.cuda.synchronize()
         seconds = time.time() - t0
-        new = out[0][ids.shape[1]:]
+        new = out[0][inputs["input_ids"].shape[1]:]
+        # peak memory used by THIS model (weights + generation), not by anything loaded earlier
+        info["peak_gpu_memory_gb"] = round((torch.cuda.max_memory_allocated() - base) / 1e9, 3)
         return tok.decode(new, skip_special_tokens=True), int(new.shape[0]), seconds
 
-    info = {"peak_gpu_memory_gb": round(torch.cuda.max_memory_allocated() / 1e9, 3)}
     return generate, info
 
 
